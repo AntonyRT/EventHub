@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" xmlns:sec="http://www.w3.org/1999/xhtml"
+      layout:decorate="~{layout}" lang="en">
+<head>
+    <title th:text="${event.title}">Event Details</title>
+    <link rel="stylesheet" th:href="@{/css/events-details.css}">
+</head>
+<body>
+    
+<div layout:fragment="content" class="event-details-page">
+
+    <header class="event-hero">
+        <!-- RSVP error message -->
+        <div th:if="${rsvpError}" class="alert alert-error" id="rsvp-error-alert"
+            th:text="${rsvpError}">Error message goes here</div>
+        <script>
+            const rsvpErrorAlert = document.getElementById('rsvp-error-alert');
+            if (rsvpErrorAlert) {
+                setTimeout(() => {
+                    rsvpErrorAlert.classList.add('fade-out');
+                }, 2000);
+            }
+        </script>
+        <div class="hero-text">
+            <h1 class="event-title" th:text="${event.title}">Event Name</h1>
+            <div th:each="cat : ${categories}"
+                 th:if="${cat.categoryId == event.categoryId}"
+                 th:text="${cat.name}">
+                Category Name
+            </div>
+
+            <div class="organizer-info" sec:authorize="hasRole('ADMIN')" th:if="${organizerEmail}">
+                <p><strong>Organizer Email:</strong>
+                    <span th:text="${organizerEmail}">organizer@example.com</span>
+                </p>
+            </div>
+        </div>
+
+        <div class="hero-actions" th:if="${hasRsvpd and isOngoing and !hasCheckedIn}" sec:authorize="hasRole('PARTICIPANT')">
+            <form th:action="@{|/events/${event.eventId}/checkin|}" method="post">
+                <button type="submit" class="btn btn-secondary" name="checkedIn" value="true">
+                    <span class="icon">✓</span>
+                    Check In
+                </button>
+            </form>
+        </div>
+
+        <div class="hero-actions" th:if="${hasRsvpd and isOngoing and hasCheckedIn}" sec:authorize="hasRole('PARTICIPANT')">
+            <div class="check-in-confirmation">
+                <span class="icon">✓</span>
+                <span>Checked In!</span>
+            </div>
+        </div>
+
+        <div class="hero-actions" th:if="${!hasRsvpd and !isComplete}" sec:authorize="hasRole('PARTICIPANT')">
+            <form th:action="@{|/events/${event.eventId}/rsvp|}" method="post">
+                <button type="submit" class="btn btn-primary" name="status" value="going">I'm going</button>
+                <button type="submit" class="btn btn-primary" name="status" value="maybe">Maybe</button>
+                <button type="submit" class="btn btn-primary" name="status" value="not_going">Not going</button>
+            </form>
+        </div>
+        <div th:if="${hasRsvpd and !isOngoing and !isComplete}" sec:authorize="hasRole('PARTICIPANT')">
+            <p class="current-rsvp">
+                Your current RSVP status: <span th:text="${currentRsvpStatus}" class="status-badge"></span>
+            </p>
+            <form th:action="@{|/events/${event.eventId}/rsvp|}" method="post">
+                <input type="hidden" name="_method" value="PUT"/>
+                <button type="submit" class="btn"
+                        th:classappend="${currentRsvpStatus == 'going' ? 'btn-success active' : 'btn-primary'}"
+                        name="status" value="going">I'm going
+                </button>
+                <button type="submit" class="btn"
+                        th:classappend="${currentRsvpStatus == 'maybe' ? 'btn-warning active' : 'btn-primary'}"
+                        name="status" value="maybe">Maybe
+                </button>
+                <button type="submit" class="btn"
+                        th:classappend="${currentRsvpStatus == 'not_going' ? 'btn-danger active' : 'btn-primary'}"
+                        name="status" value="not_going">Not going
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- meta -->
+    <div class="event-meta">
+        <div class="meta-info">
+            <span class="meta-pill">
+                <span class="icon">🕒</span>
+                <span th:text="${#temporals.format(event.dateTime, 'EEE d MMM yyyy HH:mm')}">Sunday 31st August from 6:00</span>
+            </span>
+
+            <span class="meta-pill">
+                <span class="icon">📍</span>
+                <span th:text="${event.location}">RMIT University, Building 10.08.26</span>
+            </span>
+
+            <span class="meta-pill">
+            <span class="icon">👥</span>
+            <span th:if="${!isComplete and !isOngoing}"
+            th:text="${event.rsvpCount} + ' going'">0 going</span>
+            <span th:if="${isOngoing}"
+            th:text="${event.attendance} + ' attending'">0 attending</span>
+            <span th:if="${isComplete}"
+            th:text="${event.attendance} + ' attended'">0 attended</span>
+            </span>
+ 
+
+            <input class="copylink" type="hidden" id="eventLink"
+                   th:attr="data-path=@{|/events/${event.eventId}|}"/>
+
+            <button id="copyBtn" type="button" class="copylink">
+                <span class="icon">🔗</span> Copy Link
+            </button>
+
+            <span id="confirmation" role="status" aria-live="polite" style="display:none;">Link copied!</span>
+
+            <script>
+                (function () {
+                    const input = document.getElementById("eventLink");
+                    const rel = input.dataset.path;
+                    // Build full absolute URL
+                    const abs = new URL(rel, window.location.origin).href;
+
+                    document.getElementById("copyBtn").addEventListener("click", async () => {
+                        try {
+                            await navigator.clipboard.writeText(abs);
+                            const c = document.getElementById("confirmation");
+                            c.style.display = "inline";
+                            setTimeout(() => c.style.display = "none", 2000);
+                        } catch (e) {
+                            console.error("Copy failed", e);
+                        }
+                    });
+                })();
+            </script>
+        </div>
+
+        <div class="meta-actions" sec:authorize="hasRole('EVENT_MANAGER') or hasRole('ADMIN')">
+            <a th:href="@{|/events/edit/${event.eventId}|}" class="btn btn-secondary">Edit Event</a>
+
+            <form th:action="@{|/events/delete/${event.eventId}|}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Are you sure you want to delete this event?');">
+                    🗑️
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- tags pills -->
+    <div class="event-tags" th:if="${event.tags != null}">
+        <span class="tag" th:each="t : ${event.tags}" th:text="${t}">Networking</span>
+    </div>
+
+    <!-- Two column content area -->
+    <div class="event-body">
+        <section class="event-main">
+            <div class="card">
+                <h2>About</h2>
+                <div th:utext="${renderedAbout}">Details about the event go here…</div>
+            </div>
+
+            <!-- Feedback success form -->
+            <div class="card" sec:authorize="hasRole('PARTICIPANT')" th:if="${isComplete and hasRsvpd and hasFeedback}">
+                <h2>Event Feedback</h2>
+                <div>
+                    <p><i>Thank you for your feedback! You have already submitted your rating and comments for this
+                        event.</i></p>
+                </div>
+            </div>
+
+            <div class="card" sec:authorize="hasRole('PARTICIPANT')" th:if="${showFeedbackForm}">
+                <h2>Event Feedback</h2>
+
+                <!-- Feedback error message -->
+                <div th:if="${feedbackError}" class="alert alert-error" id="feedback-error-alert"
+                     th:text="${feedbackError}">Error message goes here
+                </div>
+                <script>
+                    const feedbackErrorAlert = document.getElementById('feedback-error-alert');
+                    if (feedbackErrorAlert) {
+                        setTimeout(() => {
+                            feedbackErrorAlert.classList.add('fade-out');
+                        }, 2000);
+                    }
+                </script>
+
+                <form th:action="@{|/events/${event.eventId}/feedback|}" method="post" class="feedback-form">
+                    <div class="field">
+                        <label for="rating">Rate this event</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" required>
+                            <label for="star5" class="star">★</label>
+                            <input type="radio" id="star4" name="rating" value="4" required>
+                            <label for="star4" class="star">★</label>
+                            <input type="radio" id="star3" name="rating" value="3" required>
+                            <label for="star3" class="star">★</label>
+                            <input type="radio" id="star2" name="rating" value="2" required>
+                            <label for="star2" class="star">★</label>
+                            <input type="radio" id="star1" name="rating" value="1" required>
+                            <label for="star1" class="star">★</label>
+                        </div>
+                        <small>Please rate from 1 (poor) to 5 (excellent)</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="comments">Comments (optional)</label>
+                        <textarea
+                                id="comments"
+                                name="comments"
+                                rows="4"
+                                placeholder="Share your thoughts about this event... What did you like? What could be improved?"
+                                maxlength="500"></textarea>
+                        <small>Maximum 500 characters</small>
+                    </div>
+
+                    <button type="submit" class="btn solid">Submit Feedback</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+</div>
+</body>
+</html>

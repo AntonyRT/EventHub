@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}" lang="en">
+
+<head>
+    <title>Events</title>
+    <link rel="stylesheet" th:href="@{/css/events-list.css}">
+
+</head>
+
+<body>
+    <div class="events-list" layout:fragment="content">
+
+        <div th:if="${successMessage}" class="alert alert-success" id="success-alert"
+            th:text="${successMessage}"></div>
+        <script>
+            const successAlert = document.getElementById('success-alert');
+            if (successAlert) {
+                setTimeout(() => {
+                    successAlert.classList.add('fade-out');
+                }, 2000); 
+            }
+        </script>
+        
+        <h1>Upcoming Events</h1>
+        
+        <!-- Search & Filter Bar -->
+        <div class="search-container">
+            <form method="get" action="/events" class="search-form">
+                
+                <!-- All Filters in One Row -->
+                <div class="filter-options">
+                    <div class="filter-group search-group">
+                        <label for="search">Search:</label>
+                        <input 
+                            type="text" 
+                            id="search"
+                            name="search" 
+                            placeholder="Search events..." 
+                            th:value="${searchKeyword}"
+                            class="filter-input search-input-wide"
+                        />
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="category">Category:</label>
+                        <select id="category" name="category" class="filter-select">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}" 
+                                    th:value="${cat.categoryId}" 
+                                    th:text="${cat.name}"
+                                    th:selected="${selectedCategory != null and selectedCategory == cat.categoryId}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="startDate">From Date:</label>
+                        <input 
+                            type="date" 
+                            id="startDate" 
+                            name="startDate" 
+                            th:value="${startDate}"
+                            class="filter-input"
+                        />
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="endDate">To Date:</label>
+                        <input 
+                            type="date" 
+                            id="endDate" 
+                            name="endDate" 
+                            th:value="${endDate}"
+                            class="filter-input"
+                        />
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="filter-button">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </button>
+                        <a href="/events" class="clear-filters">Clear All</a>
+                    </div>
+                </div>
+
+                <!-- Search Results Info -->
+                <div th:if="${isSearchResult}" class="search-results-info">
+                    <span>Showing filtered results</span>
+                    <span th:if="${searchKeyword != null and !searchKeyword.isEmpty()}" 
+                          th:text="' for: &quot;' + ${searchKeyword} + '&quot;'"></span>
+                    <span th:if="${selectedCategory != null}" class="filter-tag">
+                        Category: <span th:text="${selectedCategory}"></span>
+                    </span>
+                    <span th:if="${startDate != null and !startDate.isEmpty()}" class="filter-tag">
+                        From: <span th:text="${startDate}"></span>
+                    </span>
+                    <span th:if="${endDate != null and !endDate.isEmpty()}" class="filter-tag">
+                        To: <span th:text="${endDate}"></span>
+                    </span>
+                </div>
+            </form>
+        </div>
+
+        <div th:if="${events.isEmpty()}">
+            <p>No upcoming events available at the moment.</p>
+        </div>
+
+        <div th:if="${!events.isEmpty()}" th:each="event : ${events}" class="event-card">
+
+            <!-- Top: image or placeholder -->
+            <div class="event-image">
+                <img class="main-image" th:src="@{/images/networking.png}" alt="Event image" />
+            </div>
+
+            <!-- Bottom: details -->
+            <div class="event-details">
+                <strong th:text="${event.title}">Event Title</strong>
+
+                <div class="event-meta">
+                    <span th:text="${#temporals.format(event.dateTime, 'dd MMM yyyy HH:mm')}">Start</span>
+                    <span th:text="${#temporals.format(event.endDateTime, 'HH:mm')}">End</span>
+                    <span th:text="${event.location}">Location</span>
+                </div>
+
+                <p th:text="${event.description}">Event description goes here…</p>
+
+                <!-- Placeholder button -->
+                <a th:href="@{|/events/${event.eventId}|}" class="event-button">View Details</a>
+
+            </div>
+
+        </div>
+    </div>
+
+    
+</body>
+
+</html>

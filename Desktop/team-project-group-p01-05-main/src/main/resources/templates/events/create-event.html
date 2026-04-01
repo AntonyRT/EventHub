@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <meta charset="UTF-8" />
+    <title th:text="${editMode} ? 'Edit Event' : 'Create Event'">Create Event</title>
+    <link rel="stylesheet" th:href="@{/css/event.css}" />
+</head>
+<body class="plain">
+<div layout:fragment="content">
+    <div class="page-bg">
+
+        <!-- Hero section -->
+        <section class="hero hero--minimal">
+            <h1 th:text="${editMode} ? 'Edit Your Event' : 'Create Your Event'">Create Your Event</h1>
+            <p class="sub">Quickly and easily organize your next event</p>
+        </section>
+
+        <!-- Event details card -->
+        <section id="details" class="card">
+
+            <!-- Error message -->
+            <div th:if="${errorMessage}" class="alert alert-error" id="error-alert"
+                 th:text="${errorMessage}"></div>
+            <script>
+                const errorAlert = document.getElementById('error-alert');
+                if (errorAlert) {
+                    setTimeout(() => {
+                        errorAlert.classList.add('fade-out');
+                    }, 2000);
+                }
+            </script>
+
+            <h1>Event Details</h1>
+
+            <!-- Form -->
+            <form class="form"
+            th:object="${eventForm}" method="post" novalidate
+            th:attr="action=${editMode} ? @{/events/edit/{id}(id=${eventForm.eventId})} : @{/events/create-event}">
+
+                <!-- Row 1: Title & Description -->
+                <div class="grid two">
+                    <div class="field full">
+                        <label for="title">Event Name</label>
+                        <input id="title" type="text" th:field="*{title}" placeholder="MATRIX — Leet Code Workshop" required />
+                    </div>
+                    <div class="field full">
+                        <label for="description">Description</label>
+                        <textarea id="description" th:field="*{description}" placeholder="Brief summary of the event…" maxlength="500"></textarea>
+                    </div>
+                </div>
+
+                <!-- Row 2: Start & End DateTime -->
+                <div class="grid two">
+                    <div class="field">
+                        <label for="dateTime">Start Time</label>
+                        <input id="dateTime" type="datetime-local" th:field="*{dateTime}" required />
+                        
+                    </div>
+                    <div class="field">
+                        <label for="endDateTime">End Time</label>
+                        <input id="endDateTime" type="datetime-local" th:field="*{endDateTime}" required />
+                    </div>
+                </div>
+
+                <!-- Row 3: Location & Category -->
+                <div class="grid two">
+                    <div class="field">
+                        <label for="location">Location</label>
+                        <input id="location" type="text" th:field="*{location}" placeholder="Building 10.08.26, RMIT University" required />
+                    </div>
+                    <div class="field">
+                        <label for="categoryId">Category</label>
+                        <select id="categoryId" th:field="*{categoryId}" required>
+                            <option value="" disabled>Select a category</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.categoryId}" th:text="${cat.name}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Row 4: Tags -->
+                <div class="grid one">
+                    <div class="field">
+                        <label>Tags (optional)</label>
+                        <div class="tag-chips">
+                            <div class="tag-chips">
+                                <div class="tag-chips">
+                                <label class="chip">
+                                    <input type="checkbox" th:id="'tag-tech'" th:value="tech" th:checked="${eventForm.tags.contains('tech')}" th:name="tags">
+                                    <span>tech</span>
+                                </label>
+
+                                <label class="chip">
+                                    <input type="checkbox" th:id="'tag-annual'" th:value="annual" th:checked="${eventForm.tags.contains('annual')}" th:name="tags">
+                                    <span>annual</span>
+                                </label>
+
+                                <label class="chip">
+                                    <input type="checkbox" th:id="'tag-network'" th:value="network" th:checked="${eventForm.tags.contains('network')}" th:name="tags">
+                                    <span>network</span>
+                                </label>
+
+                                <label class="chip">
+                                    <input type="checkbox" th:id="'tag-edu'" th:value="edu" th:checked="${eventForm.tags.contains('edu')}" th:name="tags">
+                                    <span>edu</span>
+                                </label>
+
+                                <label class="chip">
+                                    <input type="checkbox" th:id="'tag-conf'" th:value="conf" th:checked="${eventForm.tags.contains('conf')}" th:name="tags">
+                                    <span>conf</span>
+                                </label>
+
+                                <label class="chip">
+                                    <input type="checkbox" th:id="'tag-coding'" th:value="coding" th:checked="${eventForm.tags.contains('coding')}" th:name="tags">
+                                    <span>coding</span>
+                                </label>
+                            </div>
+                        </div>
+                        <small>Click chips to select.</small>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="actions">
+                    <button type="submit" class="btn solid lg"
+                            th:text="${editMode} ? 'Update Event' : 'Create Event'">Create Event</button>
+                    <button type="reset" class="btn ghost lg" th:if="${!editMode}">Reset</button>
+                    <a th:href="@{/events}" class="btn link lg">Cancel</a>
+                </div>
+
+            </form>
+        </section>
+    </div>
+</div>
+</body>
+</html>

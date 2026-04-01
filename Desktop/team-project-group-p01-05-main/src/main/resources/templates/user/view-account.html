@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="en">
+
+<head>
+  <title>My Account</title>
+  <link rel="stylesheet" th:href="@{/css/users.css}">
+</head>
+
+<body>
+<div class="account-container" layout:fragment="content">
+
+  <div class="account-header">
+    <h1>My Account</h1>
+    <p class="muted">Welcome back, <span th:text="${user.username}">username</span>!</p>
+  </div>
+
+  <div class="account-content">
+    <!-- User Information Section -->
+    <div class="account-section">
+      <h2>Account Information</h2>
+      <div>
+        <div class="basic-info-grid">
+          <div class="info-item">
+            <label>Username:</label>
+            <span th:text="${user.username}">username</span>
+          </div>
+          <div class="info-item">
+            <label>Role:</label>
+            <span th:text="${user.role}">role</span>
+          </div>
+          <div class="info-item status">
+            <label>Status:</label>
+            <span th:if="${user.enabled}" class="badge success">Active</span>
+            <span th:if="${!user.enabled}" class="badge error">Disabled</span>
+          </div>
+        </div>
+        <div class="count-info-grid">
+          <div class="info-item" sec:authorize="hasRole('PARTICIPANT')">
+              <label>Events RSVP'd:</label>
+              <span th:text="${user.rsvpCount}">0</span>
+            </div>
+            <div class="info-item" sec:authorize="hasRole('PARTICIPANT')">
+              <label>Events Attended:</label>
+              <span th:text="${user.checkinCount}">0</span>
+            </div>
+            <div class="info-item">
+              <label>Date of Creation:</label>
+              <span th:text="${#temporals.format(user.dateCreated, 'MMM dd, yyyy HH:mm')}">date</span>
+            </div>
+            <div class="info-item" sec:authorize="hasRole('EVENT_MANAGER')">
+              <label>Role Description:</label>
+              <p><i>Create, edit and delete events. View participant attendance and feedback.</i></p>
+            </div>
+            <div class="info-item" sec:authorize="hasRole('ADMIN')">
+              <label>Role Description:</label>
+              <p><i>Manage users and events.</i></p>
+            </div>
+        </div>
+        <div class="profile-icon-container">
+          <i class="profile-icon bi bi-person-circle"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges Section -->
+    <div class="account-section" sec:authorize="hasRole('PARTICIPANT')">
+      <h2>My Badges</h2>
+      <div class="badges-container">
+        <!-- Show message if no badges -->
+        <div th:if="${#lists.isEmpty(userBadges)}" class="no-badges">
+          <div class="no-badges-icon">🏆</div>
+          <p>You haven't earned any badges yet!</p>
+          <p class="muted">Attend events and engage with the community to earn your first badge.</p>
+        </div>
+
+        <!-- Display badges -->
+        <div th:if="${!#lists.isEmpty(userBadges)}" class="badges-grid">
+          <div th:each="badge : ${userBadges}" class="badge-card">
+            <div class="badge-image">
+              <img th:src="${badge.photo}" 
+                   th:alt="${badge.name}" 
+                   th:title="${badge.description}"
+                   onerror="this.src='/images/badges/default-badge.png'">
+            </div>
+            <div class="badge-info">
+              <h3 th:text="${badge.name}">Badge Name</h3>
+              <p th:text="${badge.description}">Badge Description</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- All Available Badges Section -->
+    <div class="account-section" sec:authorize="hasRole('PARTICIPANT')">
+      <h2>Available Badges</h2>
+      <div class="all-badges-info">
+        <p>There are 7 different badges you can earn by participating in events and being an active community member.</p>
+        <div class="badge-criteria">
+          <h4>Badge Criteria:</h4>
+          <ul>
+            <li><strong>RSVP Starter:</strong> RSVP to 5 events</li>
+            <li><strong>First Timer:</strong> Attend your first event</li>
+            <li><strong>Regular Attendee:</strong> Attend 5 events</li>
+            <li><strong>Super Attendee:</strong> Attend 10 events</li>
+            <li><strong>New Member:</strong> Be a member for 1 month</li>
+            <li><strong>Loyal Member:</strong> Be a member for 6 months</li>
+            <li><strong>Veteran Member:</strong> Be a member for 1 year</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

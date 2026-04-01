@@ -1,0 +1,144 @@
+
+@import url('./components.css');
+@import url('./variables.css');
+
+.Heading a {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+
+.EventHub {
+    margin: 0 auto;
+    text-align: center;
+    flex: none;
+}
+
+.EventHub a {
+  color: var(--text-dark);
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.logo-icon {
+  height: 3rem;
+  width: 3rem;
+  flex-shrink: 0;
+  color: var(--primary-color);
+}
+
+header {
+    background-color: var(--secondary-color);
+    padding: var(--spacing-md);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+}
+
+/* Auth buttons container */
+.login-logout {
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+/* Base auth button style */
+.auth-btn {
+    background-color: var(--primary-color);
+    color: var(--neutral-bg);
+    font-weight: var(--font-weight-bold);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.auth-btn:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.login-btn, .profile-btn {
+    background-color: var(--primary-color);
+    color: var(--neutral-bg);
+}
+
+.logout-btn {
+    background-color: var(--error-text);
+    color: var(--neutral-bg);
+}
+
+
+/* Navigation bar */
+
+nav {
+    background-color: var(--secondary-light);
+    padding: var(--spacing-sm);
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-lg);
+}
+
+nav a{
+    text-decoration: none;
+    font-weight: var(--font-weight-bold);
+    color: var(--text-primary);
+}
+
+nav a:hover{
+    color: var(--text-secondary);
+}
+
+/* Main content area */
+main {
+    flex: 1;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+footer {
+    background-color: var(--secondary-color);
+    text-align: center;
+    padding: var(--spacing-md);
+    margin-top: var(--spacing-xl);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.alert {
+    font-weight: var(--font-weight-bold);
+    position: fixed;         
+    left: 50%;         
+    transform: translateX(-50%);
+    opacity: 1;            
+    transition: opacity 1s ease;
+}
+
+.fade-out {
+  opacity: 0;              
+}

@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Feedback for ' + ${event.title()}">Feedback for Event</title>
+    <link rel="stylesheet" th:href="@{/css/events-details.css}"/>
+</head>
+<body>
+<div layout:fragment="content" class="event-details-page">
+    
+    <!-- Hero Section -->
+    <header class="event-hero">
+        <div class="hero-text">
+            <h1 class="event-title" th:text="'Feedback for ' + ${event.title()}">Feedback for Event Name</h1>
+            <div class="event-org" th:text="'Event completed on ' + ${#temporals.format(event.endDateTime(), 'MMM dd, yyyy')} + ' at ' + ${#temporals.format(event.endDateTime(), 'HH:mm')}">
+                Event completed on Saturday, October 07, 2025 at 20:00
+            </div>
+        </div>
+    </header>
+
+    <!-- Event Meta Information -->
+    <div class="event-meta">
+        <div class="meta-info">
+            <span class="meta-pill">
+                <span class="icon">📅</span>
+                <span th:text="${#temporals.format(event.dateTime(), 'MMM dd, yyyy HH:mm')}">Oct 07, 2025 18:00</span>
+            </span>
+            <span class="meta-pill">
+                <span class="icon">📍</span>
+                <span th:text="${event.location()}">Event Location</span>
+            </span>
+            <span class="meta-pill">
+                <span class="icon">⭐</span>
+                <span th:text="${feedback.rating()} + '/5 Stars'">4/5 Stars</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="event-body">
+        <section class="event-main">
+            <!-- Feedback Card -->
+            <div class="card">
+                <h2>User Feedback</h2>
+                
+                <!-- Rating Display -->
+                <div class="feedback-rating-section">
+                    <strong>Rating:</strong>
+                    <div class="star-display">
+                        <!-- Display filled and empty stars -->
+                        <th:block th:each="star : ${#numbers.sequence(1, 5)}">
+                            <span th:if="${star <= feedback.rating()}" class="star-filled">★</span>
+                            <span th:unless="${star <= feedback.rating()}" class="star-empty">☆</span>
+                        </th:block>
+                        <span th:text="'(' + ${feedback.rating()} + '/5)'" class="feedback-rating-display">
+                            (4/5)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Comments Section -->
+                <div class="feedback-comments-section">
+                    <strong>Comments:</strong>
+                    <div th:if="${feedback.comments() != null and !#strings.isEmpty(feedback.comments())}" 
+                         class="feedback-comment-box">
+                        <p th:text="${feedback.comments()}">
+                            Great event! Really enjoyed the presentations and networking opportunities.
+                        </p>
+                    </div>
+                    <div th:unless="${feedback.comments() != null and !#strings.isEmpty(feedback.comments())}" 
+                         class="feedback-no-comments">
+                        No comments provided.
+                    </div>
+                </div>
+
+                <!-- Feedback Metadata -->
+                <div class="feedback-metadata">
+                    <div class="meta-info">
+                        <span class="meta-pill">
+                            <span class="icon">🕒</span>
+                            <span>Submitted: <span th:text="${#temporals.format(feedback.createdAt(), 'MMM dd, yyyy HH:mm')}">Oct 07, 2025 20:30</span></span>
+                        </span>
+                        <span class="meta-pill">
+                            <span class="icon">✅</span>
+                            <span>Feedback ID: #<span th:text="${feedback.id()}">123</span></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sidebar -->
+        <aside>
+            <!-- Navigation Card -->
+            <div class="card">
+                <h3>Actions</h3>
+                <div class="sidebar-actions">
+                    <a th:href="@{'/events/' + ${event.eventId()}}" class="btn btn-ghost">
+                        <span class="icon">👁️</span> View Event Details
+                    </a>
+                    <a th:href="@{/events/dashboard}" class="btn btn-ghost">
+                        <span class="icon">📊</span> Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+</div>
+</body>
+</html>

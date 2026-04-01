@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="en">
+
+<head>
+  <title>User Management</title>
+  <link rel="stylesheet" th:href="@{/css/users.css}">
+</head>
+
+<body>
+<div class="users-list" layout:fragment="content">
+
+  <h1>User Management</h1>
+  <p class="muted">View and sort all registered users</p>
+
+  <!-- Empty list message -->
+  <div th:if="${#lists.isEmpty(users)}">
+    <p>No user accounts found.</p>
+  </div>
+
+  <!-- Users table -->
+  <div th:if="${!#lists.isEmpty(users)}" class="table-container">
+    <table class="user-table">
+      <thead>
+      <tr>
+        <th>
+            <!-- Sort toggling: if current sorting is ascending then the next should be descending and vice versa-->
+          <a th:href="@{/admin/users(sort='username', dir=${currentSort == 'username' and currentDir == 'asc' ? 'desc' : 'asc'})}">
+            Username
+            <span th:text="${currentSort == 'username' ? (currentDir == 'asc' ? '&uarr;' : '&darr;') : '&#8597;'}"
+                  th:classappend="${currentSort == 'username'} ? 'active-sort' : 'inactive-sort'"></span>
+          </a>
+        </th>
+        <th>User Email</th>
+        <th>
+          <a th:href="@{/admin/users(sort='role', dir=${currentSort == 'role' and currentDir == 'asc' ? 'desc' : 'asc'})}">
+            Role
+            <span th:text="${currentSort == 'role' ? (currentDir == 'asc' ? '&uarr;' : '&darr;') : '&#8597;'}"
+                  th:classappend="${currentSort == 'role'} ? 'active-sort' : 'inactive-sort'"></span>
+          </a>
+        </th>
+        <th>Status</th>
+        <th>Badges</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr th:each="u : ${users}">
+        <td th:text="${u.username}">Username</td>
+        <td th:text="${u.email}">Email</td>
+        <td th:text="${u.role}">Role</td>
+        <td>
+          <span th:if="${u.enabled}" class="badge success">Active</span>
+          <span th:if="${!u.enabled}" class="badge error">Disabled</span>
+        </td>
+        <td class="badge-count">
+          <span class="badge-number" th:text="${badgeCounts[u.userId] ?: 0}">0</span>
+          <span class="badge-label">🏆</span>
+        </td>
+        <td>
+          <a th:href="@{/admin/users/{id}/badges(id=${u.userId})}" class="btn btn-sm btn-primary">
+            View Badges
+          </a>
+          <form th:if="${u.role != 'ROLE_ADMIN'}" th:action="@{/admin/users/{id}/toggle(id=${u.userId})}" method="post" style="display:inline;">
+            <button type="submit"
+                    th:text="${u.enabled} ? 'Disable' : 'Enable'"
+                    th:classappend="${u.enabled} ? 'btn btn-sm btn-danger' : 'btn btn-sm btn-success'">
+            </button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

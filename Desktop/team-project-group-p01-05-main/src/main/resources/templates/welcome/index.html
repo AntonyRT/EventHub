@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="en">
+<head>
+    <title>EventHub | Home</title>
+    <div layout:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/home.css}">
+    </div>
+</head>
+<body class="text-center">
+    <div layout:fragment="content">
+        <div class="home-content">
+            <div class="home-text">
+                <h1 class="home-title">[[${tagline}]]</h1>
+                <h2 class="home-subtitle">[[${purpose}]]</h2>
+            </div>
+            <div class="home-action">
+                <a href="/login" class="btn btn-lg btn-secondary">Login for more features!</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+

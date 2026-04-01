@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+  <title>Events Management</title>
+  <meta charset="UTF-8"/>
+  <link rel="stylesheet" th:href="@{/css/admin-events.css}">
+</head>
+
+<body>
+<div class="events-management" layout:fragment="content">
+  
+  <!-- flash messages -->
+    <div id="toast" th:if="${successMessage}" th:text="${successMessage}" class="toast-success"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+  
+    <style>
+      .toast-success{
+        margin:1rem 0;padding:1rem 1.25rem;border-radius:.5rem;
+        border:1px solid #38a169;background:#e6ffed;color:#276749;
+        transition:opacity .6s ease, transform .6s ease;cursor:pointer;
+      }
+      .toast-hide{opacity:0;transform:translateY(-6px)}
+    </style>
+  
+    <script>
+      (function () {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        setTimeout(()=>{ el.classList.add('toast-hide'); setTimeout(()=>el.remove(),600); }, 3500);
+        el.addEventListener('click', ()=> el.remove());
+      })();
+    </script>
+  
+
+  <h1>Events Management</h1>
+
+  <div class="events-empty" th:if="${#lists.isEmpty(events)}">
+    <p>No events found</p>
+  </div>
+
+  <div class="table-wrap" th:if="${!#lists.isEmpty(events)}">
+    <table class="events-table">
+      <thead>
+      <tr>
+        <th>
+          <a th:href="@{/events/manage/events(sort='title', dir=${currentSort == 'title' and currentDir == 'asc' ? 'desc' : 'asc'})}">
+            Title
+          </a>
+        </th>
+        <th>
+          <a th:href="@{/events/manage/events(sort='start', dir=${currentSort == 'start' and currentDir == 'asc' ? 'desc' : 'asc'})}">
+            Start date/time
+          </a>
+        </th>
+        <th>
+          <a th:href="@{/events/manage/events(sort='end', dir=${currentSort == 'end' and currentDir == 'asc' ? 'desc' : 'asc'})}">
+            End date/time
+          </a>
+        </th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="e : ${events}">
+        <td>
+          <a th:href="@{|/events/${e.eventId}?adminView=true|}" th:text="${e.title}">Event Title</a>
+        </td>
+        <td th:text="${#temporals.format(e.dateTime, 'dd MMM yyyy HH:mm')}">Start</td>
+        <td th:text="${#temporals.format(e.endDateTime, 'dd MMM yyyy HH:mm')}">End</td>
+        <td>
+          <button type="button"
+                  class="btn danger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteEventModal"
+                  th:attr="data-id=${e.eventId},data-title=${e.title}">
+            Delete
+          </button>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="modal fade" id="deleteEventModal" tabindex="-1" aria-labelledby="deleteEventLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content" style="border-radius: 14px;">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteEventLabel">Delete Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <form id="deleteEventForm" method="post">
+          <div class="modal-body">
+            <p>
+              You’re about to delete:
+              <strong id="deleteEventTitle">Event title</strong>
+            </p>
+
+            <div class="mb-3">
+              <label for="deletionReason" class="form-label">Reason (required)</label>
+              <textarea class="form-control" id="deletionReason" name="reason" rows="3" required
+                        placeholder="e.g. violates guidelines"></textarea>
+            </div>
+
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Delete event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    const deleteModal = document.getElementById('deleteEventModal');
+    deleteModal.addEventListener('show.bs.modal', (event) => {
+      const btn = event.relatedTarget;
+      const id = btn.getAttribute('data-id');
+      const title = btn.getAttribute('data-title');
+
+      document.getElementById('deleteEventTitle').textContent = title;
+
+      const form = document.getElementById('deleteEventForm');
+      form.action = '/events/admin/events/' + id + '/delete';
+
+      document.getElementById('deletionReason').value = '';
+    });
+
+  </script>
+
+</div>
+</body>
+</html>

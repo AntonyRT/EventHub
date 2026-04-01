@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="en">
+
+<head>
+  <title>User Badges - Admin</title>
+  <link rel="stylesheet" th:href="@{/css/users.css}">
+</head>
+
+<body>
+<div class="account-container" layout:fragment="content">
+
+  <div class="account-header">
+    <h1>User Badges</h1>
+    <p class="muted">Viewing badges for <span th:text="${user.username}">username</span></p>
+  </div>
+
+  <!-- Back button -->
+  <div class="back-button-container">
+    <a th:href="@{/admin/users}" class="btn btn-secondary">
+      ← Back to Users
+    </a>
+  </div>
+
+  <div class="account-content">
+    <!-- User Information Section -->
+    <div class="account-section">
+      <h2>User Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Username:</label>
+          <span th:text="${user.username}">username</span>
+        </div>
+        <div class="info-item">
+          <label>Role:</label>
+          <span th:text="${user.role}">role</span>
+        </div>
+        <div class="info-item">
+          <label>Status:</label>
+          <span th:if="${user.enabled}" class="badge success">Active</span>
+          <span th:if="${!user.enabled}" class="badge error">Disabled</span>
+        </div>
+        <div class="info-item">
+          <label>Total Badges:</label>
+          <span th:text="${#lists.size(userBadges)}">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges Section -->
+    <div class="account-section">
+      <h2>Earned Badges</h2>
+      <div class="badges-container">
+        <!-- Show message if no badges -->
+        <div th:if="${#lists.isEmpty(userBadges)}" class="no-badges">
+          <div class="no-badges-icon">🏆</div>
+          <p>This user hasn't earned any badges yet.</p>
+          <p class="muted">Badges are earned by attending events and engaging with the community.</p>
+        </div>
+
+        <!-- Display badges -->
+        <div th:if="${!#lists.isEmpty(userBadges)}" class="badges-grid">
+          <div th:each="badge : ${userBadges}" class="badge-card">
+            <div class="badge-image">
+              <img th:src="${badge.photo}" 
+                   th:alt="${badge.name}" 
+                   th:title="${badge.description}"
+                   onerror="this.src='/images/badges/default-badge.png'">
+            </div>
+            <div class="badge-info">
+              <h3 th:text="${badge.name}">Badge Name</h3>
+              <p th:text="${badge.description}">Badge Description</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
+

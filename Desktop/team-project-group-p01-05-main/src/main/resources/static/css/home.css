@@ -1,0 +1,48 @@
+@import url('./components.css');
+@import url('./variables.css');
+
+
+.hero {
+  background-color: #f7f5f7; 
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 4rem var(--spacing-xl);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-xl);
+  width: 100%;
+}
+
+.hero h1 {
+  font-size: 2.5rem;
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.hero p {
+  font-size: var(--font-size-lg);
+  margin-top: var(--spacing-md);
+  color: var(--text-secondary);
+}
+
+/* Welcome section  */
+.welcome {
+  padding: var(--spacing-xl);
+  background-color: #faf7fb;
+  border: 1px solid var(--secondary-color);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.welcome h2 {
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-md);
+  color: var(--primary-color);
+  border-bottom: 2px solid var(--secondary-color);
+  padding-bottom: var(--spacing-sm);
+}
+
+.welcome p {
+  margin-bottom: var(--spacing-md);
+  color: var(--text-primary);
+  line-height: 1.6;
+}

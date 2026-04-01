@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <meta charset="UTF-8"/>
+    <title>View Event RSVPs</title>
+    <link rel="stylesheet" th:href="@{/css/event.css}"/>
+</head>
+<body class="plain">
+    <div layout:fragment="content">
+        <div class="page-bg">
+
+            <!-- Error message -->
+            <div th:if="${errorMessage}" class="alert alert-error" id="error-alert"
+            th:text="${errorMessage}"></div>
+                <script>
+                    const errorAlert = document.getElementById('error-alert');
+                    if (errorAlert) {
+                        setTimeout(() => {
+                            errorAlert.classList.add('fade-out');
+                        }, 2000);
+                    }
+                </script>
+
+            <section class="hero hero--minimal">
+                <h1>View Event RSVPs</h1>
+                <p class="sub">See who is attending your events</p>
+            </section>
+
+            <!-- Events list -->
+            <div th:each="event : ${events}" class="card">
+                <div>
+                    <h2 th:text="${event.title()}">Event Title</h2>
+                    <span th:if="${!eventCompletion[event.eventId()]}" class="badge success">Upcoming</span>
+                    <span th:if="${eventCompletion[event.eventId()]}" class="badge error">Completed</span>
+                </div>
+                <p th:text="${event.description()}">Event description...</p>
+
+                <!-- Check In Summary -->
+                <div th:if="${eventCompletion[event.eventId()]}" style="padding-bottom:1rem;">
+                    <strong>Attendance: </strong><span th:text="${event.attendance}"> 0</span>
+                </div>
+
+                <!-- RSVP Summary -->
+                <div>
+                    <strong>RSVP Summary:</strong>
+                    <ul style="display:flex; gap:1.5rem; padding-left:0; list-style:none;">
+                        <li>Going: <span th:text="${rsvpSummaries[event.eventId()]['going']}">0</span></li>
+                        <li>Maybe: <span th:text="${rsvpSummaries[event.eventId()]['maybe']}">0</span></li>
+                        <li>Not Going: <span th:text="${rsvpSummaries[event.eventId()]['not_going']}">0</span></li>
+                    </ul>
+                </div>
+
+                <!-- RSVP Details Table -->
+                <div>
+                    <strong>RSVP Details:</strong>
+                    <table class="rsvp-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Status</th>
+                                <th>RSVP Time</th>
+                                <th th:if="${eventCompletion[event.eventId()]}">Feedback</th>
+                                <th th:if="${eventCompletion[event.eventId()]}">Checked In?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="rsvp : ${eventRsvps[event.eventId()]}">
+                                <td th:text="${rsvp.userName()}">John Doe</td>
+                                <td th:text="${rsvp.status()}">Going</td>
+                                <td th:text="${#temporals.format(rsvp.rsvpTime(), 'MMM dd, yyyy HH:mm')}"></td>
+                                <td th:if="${eventCompletion[event.eventId()]}">
+                                    <a th:if="${feedbackData != null and feedbackData[rsvp.userId()] != null}"
+                                    th:href="@{'/events/' + ${event.eventId()} + '/feedback/' + ${rsvp.userId()}}"
+                                    class="feedback-link">
+                                    <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                                <td th:if="${eventCompletion[event.eventId()]}"
+                                    th:text="${rsvp.checkedIn() ? 'Yes' : 'No'}">
+                                    Yes
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(eventRsvps[event.eventId()])}">
+                                <td th:if="${!eventCompletion[event.eventId()]}" colspan="3">No RSVPs yet</td>
+                                <td th:if="${eventCompletion[event.eventId()]}" colspan="5">No RSVPs</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    </body>
+</html>

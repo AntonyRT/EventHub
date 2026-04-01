@@ -1,0 +1,23 @@
+name: Team Group-P1-05 CI tasks
+on:
+  push:
+    branches:
+      - main
+      - 'release/**'
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Fix mvnw permissions
+        run: chmod +x mvnw
+
+      - name: Build with Maven
+        run: ./mvnw --batch-mode --update-snapshots package

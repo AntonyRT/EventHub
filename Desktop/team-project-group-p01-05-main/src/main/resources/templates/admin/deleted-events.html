@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      lang="en"
+      layout:decorate="~{layout}">
+
+<head>
+  <meta charset="UTF-8"/>
+  <title>Deleted Events</title>
+  <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+
+<body>
+<div class="container" layout:fragment="content">
+  <h1 class="page-title">Deleted Events</h1>
+
+  <p>
+    <a th:href="@{/events/manage/events}">&larr; Back to Manage Events</a>
+  </p>
+
+  <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+  <div th:if="${#lists.isEmpty(deletedEvents)}" class="empty-state">
+    <p>No deleted events yet.</p>
+  </div>
+
+  <table th:if="${!#lists.isEmpty(deletedEvents)}" class="table">
+    <thead>
+    <tr>
+      <th>ID</th>
+      <th>Event ID</th>
+      <th>Organizer</th>
+      <th>Deleted By</th>
+      <th>Reason</th>
+      <th>Deleted At</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="d : ${deletedEvents}">
+      <td th:text="${d.id()}">1</td>
+      <td th:text="${d.eventId()}">55</td>
+      <td th:text="${d.organizerUsername()}">organizer1</td>
+      <td th:text="${d.deletedBy()}">adminUser</td>
+      <td th:text="${d.deletionReason()}">Inappropriate</td>
+      <td th:text="${#temporals.format(d.deletedAt(), 'dd MMM yyyy HH:mm')}">01 Sep 2025 11:00</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

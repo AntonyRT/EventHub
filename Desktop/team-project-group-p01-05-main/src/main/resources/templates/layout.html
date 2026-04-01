@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+    <meta charset="utf-8">
+    <title>EventHub</title>
+    <!-- Layout -->
+    <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/global.css}" rel="stylesheet"/>
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+    <!-- / Layout -->
+
+    <!-- / Bootstrap Icons -->
+    <link th:href="@{/webjars/bootstrap-icons/1.13.1/font/bootstrap-icons.css}" rel="stylesheet"/>
+</head>
+
+<body>
+<header>
+    <div class="header-content">
+        <h1 class="EventHub">
+            <a href="/">
+                <img th:src="@{/images/EventHubLogo.svg}" alt="EventHub Logo" class="logo-icon">
+                <span>EventHub</span>
+            </a>
+        </h1>
+
+        <div class="login-logout" sec:authorize="isAnonymous()">
+            <a href="/login" class="auth-btn login-btn">Login</a>
+        </div>
+
+        <div class="login-logout" sec:authorize="isAuthenticated()">
+            <a href="/profile" class="auth-btn profile-btn">
+                <i class="bi bi-person-circle"></i> Profile
+            </a>
+            <a href="/logout" class="auth-btn logout-btn">Logout</a>
+        </div>
+    </div>
+
+</header>
+
+<nav>
+    <!-- Upcoming Events: visible to all -->
+    <a href="/events"
+       sec:authorize="isAnonymous() or hasRole('PARTICIPANT') or hasRole('EVENT_MANAGER') or hasRole('ADMIN')">
+        <i class="bi bi-clock"></i> Upcoming Events
+    </a>
+
+    <!-- Your Events: participant only -->
+    <a href="/events/your-events"
+       sec:authorize="hasRole('PARTICIPANT')">
+        <i class="bi bi-clock"></i> Your Events
+    </a>
+
+    <!-- Create Event: event manager and admin only -->
+    <a href="/events/create-event"
+       sec:authorize="hasRole('EVENT_MANAGER') or hasRole('ADMIN')">
+        <i class="bi bi-calendar-event"></i> Create Event
+    </a>
+
+    <!-- Organizer Dashboard: event manager and admin only -->
+    <a href="/events/dashboard"
+       sec:authorize="hasRole('EVENT_MANAGER')">
+        <i class="bi bi-star"></i> Organizer Dashboard
+    </a>
+
+    <!-- Admin Event view: admin only -->
+    <a href="/events/manage/events"
+       sec:authorize="hasRole('ADMIN')">
+        <i class="bi bi-star"></i> Manage Events
+    </a>
+
+    <!-- Admin User view: admin only -->
+    <a href="/admin/users"
+       sec:authorize="hasRole('ADMIN')">
+        <i class="bi bi-star"></i> Manage Users
+    </a>
+
+    <a href="/events/admin/deleted-events"
+       sec:authorize="hasRole('ADMIN')">
+        <i class="bi bi-star"></i> Deleted Events
+    </a>
+
+</nav>
+
+<main class="container">
+    <div layout:fragment="content">
+        <p>Page content goes here</p>
+    </div>
+</main>
+
+<footer>
+    <p>&copy; 2025 EventHub</p>
+</footer>
+</body>
+
+</html>

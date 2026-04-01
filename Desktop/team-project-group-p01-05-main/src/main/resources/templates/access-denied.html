@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="en">
+<head>
+    <title>Error: Access Denied</title>
+    <div layout:fragment="extraHead">
+        <link rel="stylesheet" th:href="@{/css/home.css}">
+    </div>
+</head>
+<body class="text-center">
+    <div layout:fragment="content" class="cover-container d-flex h-100 p-3 mx-auto flex-column">
+        <main role="main" class="inner cover justify-content-center align-items-center">
+            <h1 class="cover-heading">Error 404</h1>
+            <h2>You do not have permission to access this page.</h2>
+            <p>
+                <a href="/" class="btn btn-lg btn-secondary">Return Home</a>
+            </p>
+        </main>
+    </div>
+</body>
+</html>
+
+

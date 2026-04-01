@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="en">
+<head>
+  <title>Events you’ve RSVP’d</title>
+  <link rel="stylesheet" th:href="@{/css/events-list.css}">
+</head>
+<body>
+<div class="events-list" layout:fragment="content">
+  
+  <h1>Your Events</h1>
+  
+  <!-- Search & Filter Bar -->
+  <div class="search-container">
+    <form method="get" th:action="@{/events/your-events}" class="search-form">
+      
+      <!-- All Filters in One Row -->
+      <div class="filter-options">
+        <div class="filter-group">
+          <label for="show">Show:</label>
+          <select id="show" name="show" class="filter-select">
+            <option value="upcoming" th:selected="${show == null or show == 'upcoming'}">Upcoming</option>
+            <option value="completed" th:selected="${show == 'completed'}">Completed</option>
+            <option value="all" th:selected="${show == 'all'}">All</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="sort">Sort:</label>
+          <select id="sort" name="sort" class="filter-select">
+            <option value="dateDesc" th:selected="${sort == null or sort == 'dateDesc'}">Date ↓</option>
+            <option value="dateAsc" th:selected="${sort == 'dateAsc'}">Date ↑</option>
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="filter-button">
+            <i class="bi bi-search"></i>
+            Apply
+          </button>
+          <a th:href="@{/events/your-events}" class="clear-filters">Clear</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div th:if="${events == null or events.isEmpty()}">
+    <p>No events found for this filter.</p>
+    <a th:href="@{/events}" class="filter-button">Browse Events</a>
+  </div>
+
+  <div th:if="${!events.isEmpty()}" th:each="event : ${events}" class="event-card">
+
+    <!-- Top: image or placeholder -->
+    <div class="event-image">
+      <img class="main-image" th:src="@{/images/networking.png}" alt="Event image" />
+    </div>
+
+    <!-- Bottom: details -->
+    <div class="event-details">
+      <strong th:text="${event.title}">Event Title</strong>
+
+      <div class="event-meta">
+        <span th:text="${#temporals.format(event.dateTime, 'dd MMM yyyy HH:mm')}">Start</span>
+        <span th:text="${#temporals.format(event.endDateTime, 'HH:mm')}">End</span>
+        <span th:text="${event.location}">Location</span>
+      </div>
+
+      <p th:text="${event.description}">Event description goes here…</p>
+
+      <a th:href="@{|/events/${event.eventId}|}" class="event-button">View Details</a>
+
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>
