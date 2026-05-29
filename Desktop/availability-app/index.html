@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Group Availability</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0a0b;min-height:100vh;padding:2rem 1rem;color:#f0efe8}
+.wrap{max-width:700px;margin:0 auto;background:#0f0f10;border-radius:16px;padding:1.5rem}
+.page{display:none}.page.active{display:block}
+.eyebrow{font-size:11px;font-weight:500;letter-spacing:.08em;color:#5DCAA5;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:22px;font-weight:500;color:#f0efe8;margin-bottom:4px}
+.sub{font-size:13px;color:#888780;margin-bottom:1.25rem}
+.field-label{font-size:12px;color:#888780;margin-bottom:6px}
+input[type=text]{width:100%;padding:10px 14px;font-size:14px;background:#1a1a1e;border:0.5px solid #2c2c2e;border-radius:10px;color:#f0efe8;font-family:inherit;outline:none;transition:border-color .15s;margin-bottom:1.1rem}
+input[type=text]:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,.12)}
+input[type=text]::placeholder{color:#333}
+.hint{font-size:11px;color:#333;margin-bottom:8px}
+.grid-outer{background:#1a1a1e;border-radius:12px;padding:.9rem;margin-bottom:1.1rem;overflow-x:auto;user-select:none}
+.grid-table{min-width:500px;width:100%;border-collapse:separate;border-spacing:2px}
+.gh{font-size:11px;font-weight:500;color:#5f5e5a;text-align:center;padding:3px 2px}
+.tl{font-size:10px;color:#444441;text-align:right;padding-right:7px;white-space:nowrap;vertical-align:middle;width:42px}
+.slot{height:20px;border-radius:4px;border:0.5px solid #1f1f22;background:#111113;cursor:pointer;transition:background .07s,border-color .07s}
+.slot:hover{border-color:#333}
+.band-row td{padding:7px 0 2px 0;font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{padding:9px 18px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;border:0.5px solid #2c2c2e;background:#1a1a1e;color:#888780;transition:all .12s}
+button:hover{border-color:#444441;color:#f0efe8}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-p{background:#0F6E56;border-color:#1D9E75;color:#9FE1CB}
+.btn-p:hover{background:#1D9E75;color:#E1F5EE}
+.btn-danger{background:#3a1010;border-color:#A32D2D;color:#F09595}
+.btn-danger:hover{background:#A32D2D;color:#fff}
+.err{font-size:12px;color:#F09595;margin-top:8px;display:none}
+.success{font-size:12px;color:#5DCAA5;margin-top:8px;display:none}
+.prow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:0.5px solid #1a1a1e}
+.avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.pname{font-size:13px;color:#d3d1c7}
+.pcount{font-size:11px;color:#333;margin-left:3px}
+.plbl{font-size:12px;color:#333;margin-bottom:5px}
+.plbl span{color:#5DCAA5;cursor:pointer}.plbl span:hover{color:#9FE1CB}
+.back{font-size:12px;color:#444441;cursor:pointer;margin-bottom:1.25rem;display:inline-block}
+.back:hover{color:#888}
+.r-section{margin-bottom:1.75rem}
+.r-title{font-size:15px;font-weight:500;color:#f0efe8;margin-bottom:4px}
+.r-desc{font-size:12px;color:#5f5e5a;margin-bottom:12px}
+.badge{display:inline-block;font-size:10px;font-weight:500;padding:2px 9px;border-radius:20px;margin-bottom:10px}
+.badge-all{background:#0F6E56;color:#9FE1CB;border:0.5px solid #1D9E75}
+.badge-most{background:#412402;color:#EF9F27;border:0.5px solid #633806}
+.divider{height:0.5px;background:#1a1a1e;margin:1.5rem 0}
+.bar-chart{display:flex;flex-direction:column;gap:5px}
+.bc-row{display:flex;align-items:center;gap:8px}
+.bc-label{font-size:11px;color:#888780;width:110px;flex-shrink:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc-track{flex:1;height:18px;background:#111113;border-radius:4px;overflow:hidden}
+.bc-fill{height:100%;border-radius:4px;transition:width .3s}
+.bc-val{font-size:10px;color:#444;width:28px;flex-shrink:0}
+.person-block{background:#111113;border:0.5px solid #1f1f22;border-radius:12px;padding:1rem;margin-bottom:10px}
+.pb-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.pb-name{font-size:14px;font-weight:500;color:#d3d1c7}
+.pb-count{font-size:11px;color:#444;margin-left:auto}
+.mini-hmap{overflow-x:auto}
+.mini-table{border-collapse:separate;border-spacing:2px;min-width:400px;width:100%}
+.mini-table th{font-size:10px;color:#5f5e5a;font-weight:400;text-align:center;padding:1px}
+.mini-table .mtl{font-size:10px;color:#2c2c2e;text-align:right;padding-right:5px;white-space:nowrap;width:38px}
+.mcell{height:16px;border-radius:3px;background:#1a1a1e;border:0.5px solid #1f1f22}
+.no-slots-msg{font-size:12px;color:#333;font-style:italic}
+.overview-row{display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap}
+.donut-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.donut-legend{display:flex;flex-direction:column;gap:6px;min-width:120px}
+.leg-row{display:flex;align-items:center;gap:7px}
+.leg-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.leg-text{font-size:11px;color:#888780}
+.leg-val{font-size:11px;color:#5f5e5a;margin-left:auto}
+.donut-center{font-size:11px;color:#5f5e5a;text-align:center}
+.band-bars{flex:1;min-width:180px}
+.band-bar-row{margin-bottom:10px}
+.bband-label{font-size:11px;font-weight:500;margin-bottom:4px}
+.bband-sub{font-size:10px;color:#5f5e5a;margin-bottom:5px}
+.bband-track{height:14px;background:#111113;border-radius:4px;overflow:hidden;margin-bottom:2px}
+.bband-fill{height:100%;border-radius:4px}
+.bband-pct{font-size:10px;color:#444}
+/* lobby */
+.lobby-card{background:#1a1a1e;border:0.5px solid #2c2c2e;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.lobby-card h2{font-size:15px;font-weight:500;color:#f0efe8;margin-bottom:4px}
+.lobby-card p{font-size:13px;color:#5f5e5a;margin-bottom:1rem}
+.divider-or{display:flex;align-items:center;gap:10px;margin:1.25rem 0}
+.divider-or span{font-size:12px;color:#333}
+.divider-or::before,.divider-or::after{content:'';flex:1;height:0.5px;background:#2c2c2e}
+.room-code-display{background:#111113;border:0.5px solid #1D9E75;border-radius:10px;padding:1rem;text-align:center;margin-bottom:1rem}
+.room-code-display .code{font-size:32px;font-weight:600;letter-spacing:.2em;color:#5DCAA5;font-family:monospace}
+.room-code-display .code-label{font-size:11px;color:#5f5e5a;margin-top:4px}
+.copy-btn{font-size:12px;padding:5px 12px;margin-top:8px}
+.loading{font-size:13px;color:#5f5e5a;padding:1rem 0;text-align:center}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;display:inline-block;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.room-info{display:flex;align-items:center;gap:8px;font-size:12px;color:#5f5e5a;margin-bottom:1rem;background:#111113;border-radius:8px;padding:8px 12px}
+.room-code-small{font-family:monospace;font-size:13px;color:#5DCAA5;font-weight:600;letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ── LOBBY ── -->
+  <div id="lobby" class="page active">
+    <div class="eyebrow">Group Scheduler</div>
+    <h1>Find a time that works</h1>
+    <p class="sub">Create a room or join an existing one with a code.</p>
+
+    <div class="lobby-card">
+      <h2>Create a new room</h2>
+      <p>Start a session and share the code with your group.</p>
+      <input type="text" id="roomNameInput" placeholder="Room name (e.g. Team Standup)"/>
+      <button class="btn-p" onclick="createRoom()">Create room →</button>
+      <div class="err" id="createErr"></div>
+    </div>
+
+    <div class="divider-or"><span>or</span></div>
+
+    <div class="lobby-card">
+      <h2>Join an existing room</h2>
+      <p>Enter the 6-character code shared with you.</p>
+      <input type="text" id="joinCodeInput" placeholder="Enter room code" maxlength="6" style="text-transform:uppercase;letter-spacing:.1em;font-family:monospace"/>
+      <button class="btn-p" onclick="joinRoom()">Join room →</button>
+      <div class="err" id="joinErr"></div>
+    </div>
+  </div>
+
+  <!-- ── FORM PAGE ── -->
+  <div id="fp" class="page">
+    <div class="room-info">
+      <span class="live-dot"></span>
+      <span>Room: <span class="room-code-small" id="formRoomCode"></span></span>
+      <span id="formRoomName" style="margin-left:4px;color:#888780"></span>
+      <button style="margin-left:auto;padding:3px 10px;font-size:11px" onclick="leaveRoom()">Leave</button>
+    </div>
+
+    <div class="eyebrow">Your availability</div>
+    <h1>When are you free?</h1>
+    <p class="sub">Click or drag across hours to mark your availability.</p>
+
+    <div class="field-label">Your name</div>
+    <input type="text" id="nameInput" placeholder="Enter your name"/>
+
+    <div class="field-label">Your availability</div>
+    <p class="hint">Click a cell or drag across a row to select multiple hours</p>
+    <div class="grid-outer">
+      <table class="grid-table" id="gridTable"></table>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-p" id="submitBtn" onclick="submitAvailability()">Save availability</button>
+      <button onclick="showResults()">View results →</button>
+    </div>
+    <div class="err" id="formErr"></div>
+    <div class="success" id="formSuccess"></div>
+    <div id="preview" style="margin-top:1rem"></div>
+  </div>
+
+  <!-- ── RESULTS PAGE ── -->
+  <div id="rp" class="page">
+    <div class="room-info">
+      <span class="live-dot"></span>
+      <span>Room: <span class="room-code-small" id="resultsRoomCode"></span></span>
+      <span id="resultsRoomName" style="margin-left:4px;color:#888780"></span>
+      <button style="margin-left:auto;padding:3px 10px;font-size:11px" onclick="leaveRoom()">Leave</button>
+    </div>
+    <span class="back" onclick="showForm()">← back to form</span>
+    <div class="eyebrow">Results</div>
+    <h1>Best times to meet</h1>
+    <p class="sub" id="rSub"></p>
+    <div id="resultsBody"><div class="loading">Loading...</div></div>
+    <button class="btn-p" style="margin-top:.5rem" onclick="showForm()">+ Add / edit your availability</button>
+  </div>
+
+</div>
+
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDEkhmHRfhiiBWFvHBFDrgqbuezw3jIE-c",
+  authDomain: "availability-app-6be98.firebaseapp.com",
+  projectId: "availability-app-6be98",
+  storageBucket: "availability-app-6be98.firebasestorage.app",
+  messagingSenderId: "801689933855",
+  appId: "1:801689933855:web:e899ed5c198bba8efe9d2a"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+/* ── constants ── */
+const DAYS  = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const BANDS = [
+  { label:'Morning',   hours:[6,7,8,9,10,11],    color:'#EF9F27', bg:'#412402' },
+  { label:'Afternoon', hours:[12,13,14,15,16,17], color:'#5DCAA5', bg:'#04342C' },
+  { label:'Evening',   hours:[18,19,20,21],        color:'#AFA9EC', bg:'#26215C' },
+  { label:'Night',     hours:[22,23,0,1,2],        color:'#85B7EB', bg:'#042C53' }
+];
+const AVCOLORS = [
+  ['#0F6E56','#5DCAA5'],['#534AB7','#AFA9EC'],['#993C1D','#F0997B'],
+  ['#993556','#ED93B1'],['#3B6D11','#97C459'],['#854F0B','#EF9F27'],
+  ['#A32D2D','#F09595'],['#0C447C','#85B7EB']
+];
+
+/* ── state ── */
+let currentRoom = null, currentRoomName = '', unsubscribe = null;
+let entries = [], sel = new Set(), isDragging = false, dragState = null;
+
+/* ── helpers ── */
+function fmt(h){ if(h===0)return'12am'; if(h===12)return'12pm'; return h<12?`${h}am`:`${h-12}pm`; }
+function fmtFull(h){ if(h===0)return'12 am'; if(h===12)return'12 pm'; return h<12?`${h} am`:`${h-12} pm`; }
+function initials(n){ return n.trim().split(/\s+/).map(p=>p[0]).join('').toUpperCase().slice(0,2); }
+function getBand(h){ return BANDS.find(b=>b.hours.includes(h))||BANDS[0]; }
+function slotKey(d,h){ return `${d}|${h}`; }
+function parseKey(k){ const [d,h]=k.split('|'); return {day:d, hour:Number(h)}; }
+function normH(h){ return h<6?h+24:h; }
+function sortKeys(a,b){
+  const {day:da,hour:ha}=parseKey(a), {day:db,hour:hb}=parseKey(b);
+  const di=DAYS.indexOf(da)-DAYS.indexOf(db);
+  return di!==0?di:normH(ha)-normH(hb);
+}
+function showPage(id){
+  ['lobby','fp','rp'].forEach(p=>document.getElementById(p).classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function randCode(){
+  return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+/* ── room functions ── */
+window.createRoom = async function(){
+  const name = document.getElementById('roomNameInput').value.trim();
+  const err  = document.getElementById('createErr');
+  if(!name){ err.textContent='Please enter a room name.'; err.style.display='block'; return; }
+  err.style.display='none';
+
+  const code = randCode();
+  const btn  = event.target; btn.disabled=true; btn.textContent='Creating...';
+  try {
+    await setDoc(doc(db,'rooms',code),{ name, createdAt: serverTimestamp() });
+    enterRoom(code, name);
+  } catch(e){
+    err.textContent='Failed to create room. Check your connection.'; err.style.display='block';
+  }
+  btn.disabled=false; btn.textContent='Create room →';
+};
+
+window.joinRoom = async function(){
+  const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+  const err  = document.getElementById('joinErr');
+  if(code.length!==6){ err.textContent='Please enter a 6-character room code.'; err.style.display='block'; return; }
+  err.style.display='none';
+
+  const btn = event.target; btn.disabled=true; btn.textContent='Joining...';
+  try {
+    const snap = await getDoc(doc(db,'rooms',code));
+    if(!snap.exists()){ err.textContent='Room not found. Check the code and try again.'; err.style.display='block'; btn.disabled=false; btn.textContent='Join room →'; return; }
+    enterRoom(code, snap.data().name);
+  } catch(e){
+    err.textContent='Failed to join room. Check your connection.'; err.style.display='block';
+  }
+  btn.disabled=false; btn.textContent='Join room →';
+};
+
+function enterRoom(code, name){
+  currentRoom     = code;
+  currentRoomName = name;
+  document.getElementById('formRoomCode').textContent    = code;
+  document.getElementById('formRoomName').textContent    = `· ${name}`;
+  document.getElementById('resultsRoomCode').textContent = code;
+  document.getElementById('resultsRoomName').textContent = `· ${name}`;
+  buildGrid();
+  subscribeToRoom();
+  showPage('fp');
+}
+
+window.leaveRoom = function(){
+  if(unsubscribe){ unsubscribe(); unsubscribe=null; }
+  currentRoom=null; entries=[];
+  sel.clear();
+  showPage('lobby');
+};
+
+function subscribeToRoom(){
+  if(unsubscribe) unsubscribe();
+  const colRef = collection(db,'rooms',currentRoom,'entries');
+  unsubscribe = onSnapshot(colRef, snap=>{
+    entries = snap.docs.map(d=>({ name:d.id, slots: d.data().slots||[] }));
+    renderPreview();
+    if(document.getElementById('rp').classList.contains('active')) renderResults();
+  });
+}
+
+/* ── grid ── */
+function applySlot(td, key, on){
+  const {hour}=parseKey(key); const band=getBand(hour);
+  td.style.background  = on ? band.bg    : '';
+  td.style.borderColor = on ? band.color : '';
+  on ? sel.add(key) : sel.delete(key);
+}
+
+function buildGrid(){
+  const tbl=document.getElementById('gridTable'); tbl.innerHTML='';
+  const head=document.createElement('tr');
+  head.innerHTML='<th class="gh" style="width:42px"></th>'+DAYS.map(d=>`<th class="gh">${d}</th>`).join('');
+  tbl.appendChild(head);
+  BANDS.forEach(band=>{
+    const br=document.createElement('tr'); br.className='band-row';
+    br.innerHTML=`<td colspan="8" style="color:${band.color}">${band.label}</td>`;
+    tbl.appendChild(br);
+    band.hours.forEach(h=>{
+      const tr=document.createElement('tr');
+      const tlTd=document.createElement('td'); tlTd.className='tl'; tlTd.textContent=fmt(h); tr.appendChild(tlTd);
+      DAYS.forEach(d=>{
+        const key=slotKey(d,h); const td=document.createElement('td');
+        td.className='slot'; td.dataset.key=key;
+        if(sel.has(key)){ td.style.background=band.bg; td.style.borderColor=band.color; }
+        td.addEventListener('mousedown',e=>{ e.preventDefault(); isDragging=true; dragState=!sel.has(key); applySlot(td,key,dragState); });
+        td.addEventListener('mouseenter',()=>{ if(isDragging) applySlot(td,key,dragState); });
+        tr.appendChild(td);
+      });
+      tbl.appendChild(tr);
+    });
+  });
+}
+document.addEventListener('mouseup',()=>{ isDragging=false; dragState=null; });
+
+/* ── submit ── */
+window.submitAvailability = async function(){
+  const name = document.getElementById('nameInput').value.trim();
+  const err  = document.getElementById('formErr');
+  const suc  = document.getElementById('formSuccess');
+  if(!name){ err.textContent='Please enter your name.'; err.style.display='block'; suc.style.display='none'; return; }
+  if(!sel.size){ err.textContent='Please select at least one slot.'; err.style.display='block'; suc.style.display='none'; return; }
+  err.style.display='none';
+
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='Saving...';
+  try {
+    await setDoc(doc(db,'rooms',currentRoom,'entries',name),{
+      slots: [...sel], updatedAt: serverTimestamp()
+    });
+    suc.textContent=`✓ Saved! Others in this room will see your availability.`;
+    suc.style.display='block';
+  } catch(e){
+    err.textContent='Failed to save. Check your connection.'; err.style.display='block';
+  }
+  btn.disabled=false; btn.textContent='Save availability';
+};
+
+/* ── preview strip ── */
+function renderPreview(){
+  const w=document.getElementById('preview');
+  if(!entries.length){ w.innerHTML=''; return; }
+  w.innerHTML=`<div class="plbl">${entries.length} ${entries.length===1?'person':'people'} in this room — <span onclick="showResults()">view results</span></div>`;
+  entries.forEach((e,i)=>{
+    const [bg,fg]=AVCOLORS[i%AVCOLORS.length];
+    const d=document.createElement('div'); d.className='prow';
+    d.innerHTML=`<div class="avatar" style="background:${bg};color:${fg}">${initials(e.name)}</div>
+      <span class="pname">${e.name}</span>
+      <span class="pcount">${e.slots.length} hr${e.slots.length===1?'':'s'}</span>`;
+    w.appendChild(d);
+  });
+}
+
+/* ── nav ── */
+window.showResults = function(){
+  showPage('rp');
+  renderResults();
+};
+window.showForm = function(){ showPage('fp'); };
+
+/* ── donut ── */
+function makeDonut(segments, size){
+  const R=size/2, r=R*0.62, cx=R, cy=R;
+  let total=segments.reduce((s,sg)=>s+sg.value,0); if(total===0)total=1;
+  let angle=-Math.PI/2, paths='';
+  segments.forEach(sg=>{
+    const sweep=(sg.value/total)*Math.PI*2; if(sweep<0.001)return;
+    const x1=cx+r*Math.cos(angle),y1=cy+r*Math.sin(angle);
+    const x2=cx+R*Math.cos(angle),y2=cy+R*Math.sin(angle);
+    angle+=sweep;
+    const x3=cx+R*Math.cos(angle),y3=cy+R*Math.sin(angle);
+    const x4=cx+r*Math.cos(angle),y4=cy+r*Math.sin(angle);
+    const large=sweep>Math.PI?1:0;
+    paths+=`<path d="M${x1},${y1} L${x2},${y2} A${R},${R} 0 ${large} 1 ${x3},${y3} L${x4},${y4} A${r},${r} 0 ${large} 0 ${x1},${y1}" fill="${sg.color}" stroke="#0f0f10" stroke-width="1.5"/>`;
+  });
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${paths}<circle cx="${cx}" cy="${cy}" r="${r*0.55}" fill="#0f0f10"/></svg>`;
+}
+function makeDivider(){ const d=document.createElement('div'); d.className='divider'; return d; }
+
+/* ── results ── */
+function renderResults(){
+  const n=entries.length;
+  document.getElementById('rSub').textContent=`${n} ${n===1?'person':'people'} in this room · updates live`;
+  const body=document.getElementById('resultsBody'); body.innerHTML='';
+  if(n===0){ body.innerHTML='<div class="loading">No submissions yet — be the first!</div>'; return; }
+
+  const counts={};
+  entries.forEach(e=>e.slots.forEach(s=>{ counts[s]=(counts[s]||0)+1; }));
+
+  /* Section 1 — donut */
+  const overviewSec=document.createElement('div'); overviewSec.className='r-section';
+  overviewSec.innerHTML='<div class="r-title">Group overview</div><div class="r-desc">How availability is spread across the day</div>';
+  const bandStats=BANDS.map(band=>{
+    let total=0,free=0;
+    band.hours.forEach(h=>{ DAYS.forEach(d=>{ const key=slotKey(d,h); total+=n; free+=counts[key]||0; }); });
+    return{...band,free,total,pct:total>0?Math.round((free/total)*100):0};
+  });
+  const totalFree=bandStats.reduce((s,b)=>s+b.free,0);
+  const totalSlots=bandStats.reduce((s,b)=>s+b.total,0);
+  const overallPct=totalSlots>0?Math.round((totalFree/totalSlots)*100):0;
+  const donutSegs=bandStats.filter(b=>b.free>0).map(b=>({value:b.free,color:b.color}));
+  if(!donutSegs.length) donutSegs.push({value:1,color:'#1a1a1e'});
+
+  const overviewRow=document.createElement('div'); overviewRow.className='overview-row';
+  const donutWrap=document.createElement('div'); donutWrap.className='donut-wrap';
+  donutWrap.innerHTML=makeDonut(donutSegs,140)+`<div class="donut-center">${overallPct}% of all slots<br>have at least 1 person free</div>`;
+  const legend=document.createElement('div'); legend.className='donut-legend';
+  bandStats.forEach(b=>{
+    const row=document.createElement('div'); row.className='leg-row';
+    row.innerHTML=`<div class="leg-dot" style="background:${b.color}"></div><span class="leg-text">${b.label}</span><span class="leg-val">${b.pct}%</span>`;
+    legend.appendChild(row);
+  });
+  donutWrap.appendChild(legend);
+  const bandBars=document.createElement('div'); bandBars.className='band-bars';
+  bandStats.forEach(b=>{
+    const row=document.createElement('div'); row.className='band-bar-row';
+    row.innerHTML=`<div class="bband-label" style="color:${b.color}">${b.label}</div>
+      <div class="bband-sub">${b.free} of ${b.total} possible person-hours free</div>
+      <div class="bband-track"><div class="bband-fill" style="width:${b.pct}%;background:${b.color}"></div></div>
+      <div class="bband-pct">${b.pct}% availability</div>`;
+    bandBars.appendChild(row);
+  });
+  overviewRow.appendChild(donutWrap); overviewRow.appendChild(bandBars);
+  overviewSec.appendChild(overviewRow); body.appendChild(overviewSec);
+  body.appendChild(makeDivider());
+
+  /* Section 2 — top slots bar chart */
+  const allSlots=Object.entries(counts).sort((a,b)=>b[1]-a[1]||sortKeys(a[0],b[0])).slice(0,10);
+  if(allSlots.length){
+    const bSec=document.createElement('div'); bSec.className='r-section';
+    const allFree=allSlots.filter(([,c])=>c===n);
+    const badge=n>=2&&allFree.length
+      ?`<span class="badge badge-all">All ${n} people free at ${allFree.length} slot${allFree.length>1?'s':''}</span><br>`
+      :(n>=2?`<span class="badge badge-most">No single slot works for everyone yet</span><br>`:'');
+    bSec.innerHTML=`<div class="r-title">Top available slots</div>${badge}<div class="r-desc">Best times ranked by how many people are free</div>`;
+    const chart=document.createElement('div'); chart.className='bar-chart';
+    allSlots.forEach(([key,cnt])=>{
+      const {day,hour}=parseKey(key); const band=getBand(hour);
+      const pct=Math.round((cnt/n)*100);
+      const row=document.createElement('div'); row.className='bc-row';
+      row.innerHTML=`<div class="bc-label">${day} ${fmtFull(hour)}</div>
+        <div class="bc-track"><div class="bc-fill" style="width:${pct}%;background:${band.color}"></div></div>
+        <div class="bc-val">${cnt}/${n}</div>`;
+      chart.appendChild(row);
+    });
+    bSec.appendChild(chart); body.appendChild(bSec);
+    body.appendChild(makeDivider());
+  }
+
+  /* Section 3 — individual */
+  const indTitle=document.createElement('div');
+  indTitle.innerHTML='<div class="r-title" style="margin-bottom:12px">Individual availability</div>';
+  body.appendChild(indTitle);
+
+  entries.forEach((e,i)=>{
+    const [bg,fg]=AVCOLORS[i%AVCOLORS.length];
+    const block=document.createElement('div'); block.className='person-block';
+    const bandBreakdown=BANDS.map(band=>{
+      const free=e.slots.filter(k=>{ const {hour}=parseKey(k); return band.hours.includes(hour); }).length;
+      return{...band,free};
+    }).filter(b=>b.free>0);
+    let donutHtml='';
+    if(e.slots.length){
+      const segs=bandBreakdown.map(b=>({value:b.free,color:b.color}));
+      donutHtml=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+        ${makeDonut(segs,72)}
+        <div style="display:flex;flex-direction:column;gap:4px">
+          ${bandBreakdown.map(b=>`<div style="display:flex;align-items:center;gap:6px">
+            <div style="width:8px;height:8px;border-radius:50%;background:${b.color};flex-shrink:0"></div>
+            <span style="font-size:11px;color:#888780">${b.label}</span>
+            <span style="font-size:11px;color:#444;margin-left:4px">${b.free}h</span>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+    block.innerHTML=`<div class="pb-head">
+      <div class="avatar" style="background:${bg};color:${fg}">${initials(e.name)}</div>
+      <span class="pb-name">${e.name}</span>
+      <span class="pb-count">${e.slots.length} hr${e.slots.length===1?'':'s'} selected</span>
+    </div>${donutHtml}`;
+    if(!e.slots.length){
+      block.innerHTML+='<div class="no-slots-msg">No availability added</div>';
+    } else {
+      const slotSet=new Set(e.slots);
+      const miniWrap=document.createElement('div'); miniWrap.className='mini-hmap';
+      const mt=document.createElement('table'); mt.className='mini-table';
+      const mHead=document.createElement('tr');
+      mHead.innerHTML='<th style="width:38px"></th>'+DAYS.map(d=>`<th>${d}</th>`).join('');
+      mt.appendChild(mHead);
+      BANDS.forEach(band=>{
+        band.hours.forEach(h=>{
+          const tr=document.createElement('tr');
+          tr.innerHTML=`<td class="mtl">${fmt(h)}</td>`;
+          DAYS.forEach(d=>{
+            const key=slotKey(d,h); const on=slotSet.has(key);
+            const td=document.createElement('td');
+            const cell=document.createElement('div'); cell.className='mcell';
+            if(on){ cell.style.background=band.bg; cell.style.borderColor=band.color; }
+            td.appendChild(cell); tr.appendChild(td);
+          });
+          mt.appendChild(tr);
+        });
+      });
+      miniWrap.appendChild(mt); block.appendChild(miniWrap);
+    }
+    body.appendChild(block);
+  });
+}
+</script>
+</body>
+</html>
